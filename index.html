@@ -4,6 +4,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f7b5f">
   <title>Paisa – Personal Finance Tracker</title>
   <link rel="stylesheet" href="./style.css">
 </head>
@@ -11,37 +12,69 @@
 <body>
   <div class="wrap">
     <header>
-      <h1>💰 Paisa</h1><input class="month" type="month" id="month" aria-label="Month">
+      <h1>💰 Paisa</h1>
+      <div class="hr">
+        <button class="ib" id="prev" aria-label="Previous month">‹</button>
+        <input class="month" type="month" id="month" aria-label="Month">
+        <button class="ib" id="next" aria-label="Next month">›</button>
+        <button class="ib" id="gear" aria-label="Settings">⚙️</button>
+      </div>
     </header>
 
-    <div class="hero"><small>Net balance (this month)</small>
-      <div class="big" id="bal">₹0</div>
-    </div>
-    <div class="grid">
-      <div class="card"><small>Income</small><b class="inc" id="inc">₹0</b></div>
-      <div class="card"><small>Expenses</small><b class="exp" id="exp">₹0</b></div>
-      <div class="card"><small>Cash in hand</small><b class="cash" id="cash">₹0</b></div>
-      <div class="card"><small>UPI balance</small><b class="upi" id="upi">₹0</b></div>
-    </div>
+    <section id="v-home">
+      <div class="hero"><small>Net balance (this month)</small>
+        <div class="big" id="bal">₹0</div>
+      </div>
+      <div class="grid">
+        <div class="card"><small>Income</small><b class="inc" id="inc">₹0</b></div>
+        <div class="card"><small>Expenses</small><b class="exp" id="exp">₹0</b></div>
+        <div class="card"><small>💵 Cash in hand</small><b class="cash" id="cash">₹0</b></div>
+        <div class="card"><small>📱 UPI balance</small><b class="upi" id="upi">₹0</b></div>
+      </div>
+      <div class="card" id="budget"></div>
+      <h2>Top spending</h2>
+      <div id="top"></div>
+      <h2>Recent <a href="#" id="seeall">See all</a></h2>
+      <div id="recent"></div>
+    </section>
 
-    <h2>Spending by category</h2>
-    <div id="cats"></div>
+    <section id="v-tx" hidden>
+      <input class="search" id="q" type="search" placeholder="🔍 Search notes or categories">
+      <div class="filters" id="filters"></div>
+      <div class="note" id="catNote" hidden></div>
+      <div id="list"></div>
+    </section>
 
-    <h2>Transactions</h2>
-    <div class="filters" id="filters"></div>
-    <div id="list"></div>
+    <section id="v-cat" hidden>
+      <div class="seg" id="ctype">
+        <label><input type="radio" name="ct" value="expense" checked><span>Expense</span></label>
+        <label><input type="radio" name="ct" value="income"><span>Income</span></label>
+      </div>
+      <form class="addcat" id="addcat">
+        <input id="cemoji" maxlength="4" value="🏷️" aria-label="Emoji">
+        <input id="cname" maxlength="20" placeholder="New category name" required>
+        <button class="go">Add</button>
+      </form>
+      <div id="catlist"></div>
+    </section>
   </div>
 
   <button class="fab" id="add">＋ Add</button>
+  <nav id="nav">
+    <button data-v="home" class="on"><i>🏠</i>Home</button>
+    <button data-v="tx"><i>🧾</i>Transactions</button>
+    <button data-v="cat"><i>🗂️</i>Categories</button>
+  </nav>
 
   <dialog id="dlg">
-    <form id="f" method="dialog">
-      <div class="seg" id="typeSeg">
+    <form id="f">
+      <h3 id="dtitle">Add transaction</h3>
+      <div class="seg">
         <label><input type="radio" name="type" value="expense" checked><span>Expense</span></label>
         <label><input type="radio" name="type" value="income"><span>Income</span></label>
       </div>
-      <label>Amount (₹)<input name="amount" type="number" inputmode="decimal" min="0.01" step="0.01" required
-          placeholder="0.00"></label>
+      <label>Amount (₹)<input name="amount" class="amt" type="number" inputmode="decimal" min="0.01" step="0.01"
+          required placeholder="0.00"></label>
       <div class="seg">
         <label><input type="radio" name="method" value="upi" checked><span>📱 UPI</span></label>
         <label><input type="radio" name="method" value="cash"><span>💵 Cash</span></label>
@@ -49,12 +82,26 @@
       <label>Category<select name="cat" id="cat"></select></label>
       <label>Date<input name="date" type="date" required></label>
       <label>Note (optional)<input name="note" maxlength="60" placeholder="e.g. Lunch with team"></label>
-      <div class="row"><button type="button" id="cancel">Cancel</button><button class="go" type="submit">Save</button>
+      <div class="row"><button type="button" id="del" class="dng" hidden>Delete</button><button type="button"
+          id="cancel">Cancel</button><button class="go" type="submit">Save</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="sdlg">
+    <form id="sf">
+      <h3>Settings</h3>
+      <label>Monthly budget (₹, 0 = none)<input name="budget" type="number" inputmode="decimal" min="0"
+          step="1"></label>
+      <label>Opening cash balance (₹)<input name="oc" type="number" inputmode="decimal" step="0.01"></label>
+      <label>Opening UPI balance (₹)<input name="ou" type="number" inputmode="decimal" step="0.01"></label>
+      <div class="row"><button type="button" id="csv">⬇ Export CSV</button><button type="button" id="wipe"
+          class="dng">Clear data</button></div>
+      <div class="row"><button type="button" id="sclose">Close</button><button class="go" type="submit">Save</button>
       </div>
     </form>
   </dialog>
+  <div id="toast" role="status"></div>
   <script src="./app.js"></script>
-
 </body>
 
 </html>
