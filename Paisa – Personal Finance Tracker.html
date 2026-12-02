@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Paisa – Personal Finance Tracker</title>
+<style>
+:root{--bg:#f6f7f4;--card:#fff;--tx:#1d2420;--mut:#6b756f;--bd:#e4e8e2;--pri:#0f7b5f;--inc:#0f7b5f;--exp:#c2410c;--upi:#5b4bd6;--cash:#b7791f;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101412;--card:#1a201d;--tx:#eef2ef;--mut:#9aa6a0;--bd:#2a332f;--pri:#34c79a;--inc:#34c79a;--exp:#fb923c;--upi:#a597ff;--cash:#f0b84a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#101412;--card:#1a201d;--tx:#eef2ef;--mut:#9aa6a0;--bd:#2a332f;--pri:#34c79a;--inc:#34c79a;--exp:#fb923c;--upi:#a597ff;--cash:#f0b84a;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:16px 16px 96px}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+h1{font-size:22px;margin:0}
+input,select,button{font:inherit;color:inherit}
+.month{border:1px solid var(--bd);background:var(--card);border-radius:10px;padding:8px 10px}
+.hero{background:var(--pri);color:#fff;border-radius:18px;padding:18px;margin-bottom:12px}
+:root:not([data-theme="light"]) .hero{color:#06231a}
+.hero small{opacity:.85}.hero .big{font-size:34px;font-weight:700;letter-spacing:-.5px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:12px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px 14px}
+.card small{color:var(--mut);display:block}.card b{font-size:19px}
+.inc{color:var(--inc)}.exp{color:var(--exp)}.upi{color:var(--upi)}.cash{color:var(--cash)}
+h2{font-size:16px;margin:18px 0 8px}
+.bar{margin:8px 0}.bar .r{display:flex;justify-content:space-between;font-size:14px}
+.bar .t{height:8px;background:var(--bd);border-radius:6px;overflow:hidden;margin-top:4px}.bar .t i{display:block;height:100%;background:var(--exp);border-radius:6px}
+.filters{display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap}
+.chip{border:1px solid var(--bd);background:var(--card);border-radius:20px;padding:6px 14px;cursor:pointer;font-size:14px}
+.chip.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+:root:not([data-theme="light"]) .chip.on{color:#06231a}
+.tx{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--bd)}
+.ico{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--bd);font-size:18px;flex:none}
+.tx .m{flex:1;min-width:0}.tx .m div:first-child{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tx .m small{color:var(--mut)}.tx .a{font-weight:700;white-space:nowrap}
+.del{border:0;background:none;color:var(--mut);font-size:20px;padding:6px;cursor:pointer}
+.empty{color:var(--mut);text-align:center;padding:28px 0}
+.fab{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom,0px));background:var(--pri);color:#fff;border:0;border-radius:30px;padding:14px 22px;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.25);cursor:pointer}
+:root:not([data-theme="light"]) .fab{color:#06231a}
+dialog{border:0;border-radius:18px;padding:0;width:min(440px,calc(100% - 24px));background:var(--card);color:var(--tx)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+form{padding:18px;display:grid;gap:12px}
+label{font-size:13px;color:var(--mut);display:grid;gap:4px}
+form input,form select{width:100%;padding:11px;border:1px solid var(--bd);border-radius:10px;background:var(--bg)}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg label{margin:0}.seg input{display:none}
+.seg span{display:block;text-align:center;padding:11px;border:1px solid var(--bd);border-radius:10px;cursor:pointer;color:var(--tx);font-size:15px}
+.seg input:checked+span{background:var(--pri);border-color:var(--pri);color:#fff}
+:root:not([data-theme="light"]) .seg input:checked+span{color:#06231a}
+.row{display:flex;gap:8px}.row button{flex:1;padding:12px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);cursor:pointer}
+.row .go{background:var(--pri);color:#fff;border-color:var(--pri);font-weight:700}
+:root:not([data-theme="light"]) .row .go{color:#06231a}
+@media(min-width:640px){.grid{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><h1>💰 Paisa</h1><input class="month" type="month" id="month" aria-label="Month"></header>
+
+  <div class="hero"><small>Net balance (this month)</small><div class="big" id="bal">₹0</div></div>
+  <div class="grid">
+    <div class="card"><small>Income</small><b class="inc" id="inc">₹0</b></div>
+    <div class="card"><small>Expenses</small><b class="exp" id="exp">₹0</b></div>
+    <div class="card"><small>Cash in hand</small><b class="cash" id="cash">₹0</b></div>
+    <div class="card"><small>UPI balance</small><b class="upi" id="upi">₹0</b></div>
+  </div>
+
+  <h2>Spending by category</h2>
+  <div id="cats"></div>
+
+  <h2>Transactions</h2>
+  <div class="filters" id="filters"></div>
+  <div id="list"></div>
+</div>
+
+<button class="fab" id="add">＋ Add</button>
+
+<dialog id="dlg">
+  <form id="f" method="dialog">
+    <div class="seg" id="typeSeg">
+      <label><input type="radio" name="type" value="expense" checked><span>Expense</span></label>
+      <label><input type="radio" name="type" value="income"><span>Income</span></label>
+    </div>
+    <label>Amount (₹)<input name="amount" type="number" inputmode="decimal" min="0.01" step="0.01" required placeholder="0.00"></label>
+    <div class="seg">
+      <label><input type="radio" name="method" value="upi" checked><span>📱 UPI</span></label>
+      <label><input type="radio" name="method" value="cash"><span>💵 Cash</span></label>
+    </div>
+    <label>Category<select name="cat" id="cat"></select></label>
+    <label>Date<input name="date" type="date" required></label>
+    <label>Note (optional)<input name="note" maxlength="60" placeholder="e.g. Lunch with team"></label>
+    <div class="row"><button type="button" id="cancel">Cancel</button><button class="go" type="submit">Save</button></div>
+  </form>
+</dialog>
+
+<script>
+const CATS={expense:[["🍔","Food"],["🚌","Transport"],["🛒","Groceries"],["🧾","Bills"],["🎬","Entertainment"],["🛍️","Shopping"],["💊","Health"],["📚","Education"],["🧩","Other"]],
+income:[["💼","Salary"],["💸","Freelance"],["🎁","Gift"],["📈","Investment"],["🧩","Other"]]};
+const $=id=>document.getElementById(id);
+let tx=[],filter="all";
+try{tx=JSON.parse(localStorage.getItem("paisa-tx")||"[]")}catch(e){tx=[]}
+function save(){try{localStorage.setItem("paisa-tx",JSON.stringify(tx))}catch(e){}}
+const inr=n=>(n<0?"-":"")+"₹"+Math.abs(n).toLocaleString("en-IN",{maximumFractionDigits:2});
+const today=()=>{const d=new Date();return d.toISOString().slice(0,10).replace(/^(\d{4}-\d{2}-\d{2})$/,(s)=>{const o=new Date(d.getTime()-d.getTimezoneOffset()*6e4);return o.toISOString().slice(0,10)})};
+$("month").value=today().slice(0,7);
+const icon=(t,c)=>(CATS[t].find(x=>x[1]===c)||["🧩"])[0];
+
+function fillCats(){const t=document.querySelector('input[name=type]:checked').value;
+ $("cat").innerHTML=CATS[t].map(c=>`<option>${c[1]}</option>`).join("")}
+document.querySelectorAll("input[name=type]").forEach(r=>r.onchange=fillCats);
+
+$("add").onclick=()=>{$("f").reset();$("f").date.value=today();fillCats();$("dlg").showModal()};
+$("cancel").onclick=()=>$("dlg").close();
+$("f").onsubmit=e=>{const f=e.target;
+ tx.push({id:Date.now(),type:f.type.value,amount:parseFloat(f.amount.value),method:f.method.value,cat:f.cat.value,date:f.date.value,note:f.note.value.trim()});
+ save();render()};
+$("month").onchange=render;
+
+function render(){
+ const m=$("month").value;
+ const all=tx.filter(t=>!m||t.date.startsWith(m));
+ const sum=(a,fn)=>a.reduce((s,t)=>s+fn(t),0);
+ const sg=t=>t.type==="income"?t.amount:-t.amount;
+ const inc=sum(all.filter(t=>t.type==="income"),t=>t.amount),exp=sum(all.filter(t=>t.type==="expense"),t=>t.amount);
+ $("inc").textContent=inr(inc);$("exp").textContent=inr(exp);$("bal").textContent=inr(inc-exp);
+ // balances are all-time per method
+ $("cash").textContent=inr(sum(tx.filter(t=>t.method==="cash"),sg));
+ $("upi").textContent=inr(sum(tx.filter(t=>t.method==="upi"),sg));
+ // categories
+ const by={};all.filter(t=>t.type==="expense").forEach(t=>by[t.cat]=(by[t.cat]||0)+t.amount);
+ const ent=Object.entries(by).sort((a,b)=>b[1]-a[1]);
+ $("cats").innerHTML=ent.length?ent.map(([c,v])=>`<div class="bar"><div class="r"><span>${icon("expense",c)} ${c}</span><span>${inr(v)}</span></div><div class="t"><i style="width:${(v/exp*100).toFixed(1)}%"></i></div></div>`).join(""):'<div class="empty">No expenses this month</div>';
+ // filters
+ $("filters").innerHTML=[["all","All"],["upi","UPI"],["cash","Cash"],["income","Income"],["expense","Expense"]].map(([k,l])=>`<button class="chip${filter===k?" on":""}" data-k="${k}">${l}</button>`).join("");
+ document.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{filter=b.dataset.k;render()});
+ // list
+ const vis=all.filter(t=>filter==="all"||t.method===filter||t.type===filter).sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);
+ const L=$("list");L.innerHTML="";
+ if(!vis.length){L.innerHTML='<div class="empty">Nothing here yet. Tap “＋ Add” to record a transaction.</div>';return}
+ vis.forEach(t=>{const d=document.createElement("div");d.className="tx";
+  d.innerHTML=`<div class="ico">${icon(t.type,t.cat)}</div><div class="m"><div></div><small></small></div><div class="a ${t.type==="income"?"inc":"exp"}">${t.type==="income"?"+":"−"}${inr(t.amount)}</div><button class="del" aria-label="Delete">×</button>`;
+  d.querySelector(".m div").textContent=t.note||t.cat;
+  d.querySelector("small").textContent=`${t.cat} · ${t.method==="upi"?"UPI":"Cash"} · ${new Date(t.date+"T00:00").toLocaleDateString("en-IN",{day:"numeric",month:"short"})}`;
+  d.querySelector(".del").onclick=()=>{if(confirm("Delete this transaction?")){tx=tx.filter(x=>x.id!==t.id);save();render()}};
+  L.appendChild(d)});
+}
+render();
+</script>
+</body>
+</html>
